@@ -44,6 +44,10 @@ bool event_history_push_with_delta(
         return false;
     }
 
+    // 조건문 추가해서 (return false) 조절 가능
+    // (has_saved && (unit32_t)(timestamp_ms - last_saved_ms) < 5000U) -> 5초 후 저장
+    // 최대 몇개까지? (event_history_count >= 5U)
+
     /* 이벤트 정보 저장 */
     history[history_head].timestamp_ms =
         timestamp_ms;
@@ -123,6 +127,7 @@ bool event_history_upgrade_latest_with_delta(
         new_flags;
 
     /* 기존 변화량보다 클 경우에만 갱신 */
+    // history[position].delta = (uint16_t)(((uint32_t)history[position].delta + delta) / 2U); -> 평균
     if (delta > history[position].delta)
     {
         history[position].delta = delta;
@@ -161,6 +166,9 @@ uint32_t event_history_count(void)
 }
 
 /* 최신 이벤트부터 조회 */
+/* index 0이 최신 이벤트
+VGA 표기 순서를 바꾸려면 호출 index 계산 또는 VGA 반복문을 수정
+내부 저장 순서와 구분 필요 */
 bool event_history_get(
     uint32_t index,
     EventHistoryEntry *out)
@@ -186,6 +194,7 @@ bool event_history_get(
 }
 
 /* History 초기화 */
+/* History 전체 삭제:  Record는 유지 */
 void event_history_clear(void)
 {
     history_head = 0U;

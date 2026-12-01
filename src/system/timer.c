@@ -63,10 +63,10 @@ void timer_irq_handler(void)
     /* Timer 인터럽트 원인 해제 */
     TIMER_STATUS = 0u;
 
-    /* 1ms 증가 */
+    /* 시스템 시작 후 경과시간 1ms 증가 */
     elapsed_ms++;
 
-    /* 10ms마다 샘플링 요청 */
+    /* 10ms 경과했는지 확인용 */
     sample_divider++;
 
     if (sample_divider >= SAMPLE_INTERVAL_MS)
@@ -90,15 +90,11 @@ uint32_t timer_get_ms(void)
 /* 10ms 샘플 요청 소비 */
 bool timer_take_sample_tick(void)
 {
-    uint32_t saved_status;
-    bool result = false;
+    uint32_t saved_status; // 인터럽트 활성화 상태 임시 저장
+    bool result = false;   // 가져올 샘플 요청
 
-    /*
-     * ISR과 pending_samples를 공유하므로
-     * 읽기-수정-쓰기 구간에서 인터럽트 보호
-     */
-    NIOS2_READ_STATUS(saved_status);
-    NIOS2_WRITE_STATUS(saved_status & ~1u);
+    NIOS2_READ_STATUS(saved_status);        // 임시 저장
+    NIOS2_WRITE_STATUS(saved_status & ~1u); // 잠시 차단
 
     if (pending_samples > 0u)
     {
