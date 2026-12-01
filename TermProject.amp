@@ -11,18 +11,27 @@
     <program>
         <type>C Program</type>
         <source_files>
+            <source_file filepath="true">src/main.c</source_file>
+            <source_file filepath="true">src/display/alarm.c</source_file>
+            <source_file filepath="true">src/display/alarm_audio_driver.c</source_file>
+            <source_file filepath="true">src/display/led_hex.c</source_file>
+            <source_file filepath="true">src/display/vga.c</source_file>
+            <source_file filepath="true">src/event/event_classifier.c</source_file>
+            <source_file filepath="true">src/event/event_detector.c</source_file>
+            <source_file filepath="true">src/event/risk_level.c</source_file>
+            <source_file filepath="true">src/input/key_switch.c</source_file>
             <source_file filepath="true">src/sensors/adc.c</source_file>
             <source_file filepath="true">src/sensors/light.c</source_file>
             <source_file filepath="true">src/sensors/sensor_manager.c</source_file>
             <source_file filepath="true">src/sensors/sound.c</source_file>
             <source_file filepath="true">src/sensors/vibration.c</source_file>
+            <source_file filepath="true">src/storage/event_history.c</source_file>
             <source_file filepath="true">src/storage/event_record.c</source_file>
             <source_file filepath="true">src/storage/ring_buffer.c</source_file>
             <source_file filepath="true">src/system/exception_handler.c</source_file>
             <source_file filepath="true">src/system/interrupt.c</source_file>
             <source_file filepath="true">src/system/system_state.c</source_file>
             <source_file filepath="true">src/system/timer.c</source_file>
-            <source_file filepath="true">tests/test_sensor_console.c</source_file>
         </source_files>
         <options>
             <compiler_flags>-g -O1 -ffunction-sections -fverbose-asm -fno-inline -mno-cache-volatile</compiler_flags>

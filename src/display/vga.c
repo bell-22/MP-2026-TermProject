@@ -1119,6 +1119,7 @@ static void live_update(uint32_t now_ms,
  * 실제 이벤트 플래그 값은
  * Event History 내부에 그대로 유지된다.
  */
+
 static const char *event_type_name(uint8_t flags)
 {
     if (flags == EVENT_SHOCK)
@@ -1132,6 +1133,44 @@ static const char *event_type_name(uint8_t flags)
 
     return "MULTIPLE";
 }
+
+/*
+ * 이벤트 플래그를 화면용 문자열로 변환
+ *
+ * 단일 이벤트는 해당 센서 이름을 표시하고,
+ * 복합 이벤트는 감지된 센서 조합을 표시한다.
+ */
+/*
+static const char *event_type_name(uint8_t flags)
+{
+    switch (flags)
+    {
+    case EVENT_SHOCK:
+        return "SHOCK";
+
+    case EVENT_SOUND:
+        return "SOUND";
+
+    case EVENT_LIGHT:
+        return "LIGHT";
+
+    case (EVENT_SHOCK | EVENT_SOUND):
+        return "SHOCK+SOUND";
+
+    case (EVENT_SHOCK | EVENT_LIGHT):
+        return "SHOCK+LIGHT";
+
+    case (EVENT_SOUND | EVENT_LIGHT):
+        return "SOUND+LIGHT";
+
+    case (EVENT_SHOCK | EVENT_SOUND | EVENT_LIGHT):
+        return "ALL";
+
+    default:
+        return "UNKNOWN";
+    }
+}
+*/
 
 /*
  * 저장된 Event History를 VGA에 출력

@@ -22,7 +22,7 @@ ARCHCCFLAGS	:= -mno-hw-mul -mno-hw-div -I "C:/intelFPGA_lite/18.1/nios2eds/compo
 ARCHLDFLAGS	:= --defsym nasys_stack_top=0x4000000 --defsym nasys_program_mem=0x200 --defsym nasys_data_mem=0x200 --section-start .exceptions=0x20 --section-start .reset=0x0 --section-start .reset=0x0 --section-start .exceptions=0x20
 ARCHLDSCRIPT	:= --script="C:/intelFPGA_lite/18.1/University_Program/Monitor_Program/build/nios_cpp_build.ld"
 ASFLAGS		:= $(ARCHASFLAGS)
-CCFLAGS := -Wall -c -DLED_HEX_DE1_SOC_COMPUTER $(USERCCFLAGS) $(ARCHCCFLAGS)
+CCFLAGS := -Wall -c $(USERCCFLAGS) $(ARCHCCFLAGS) -DLED_HEX_DE1_SOC_COMPUTER
 LDFLAGS		:= $(patsubst %, -Wl$(DEFINE_COMMA)%, $(ARCHLDFLAGS)) $(patsubst %, -Wl$(DEFINE_COMMA)%, $(ARCHLDSCRIPT))
 OCFLAGS		:= -O srec
 

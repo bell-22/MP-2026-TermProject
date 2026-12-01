@@ -739,68 +739,19 @@ int main(void)
                 uint8_t flags;
 
                 /* -------------------------
-                 * 경고음에 의한 SOUND 이벤트
-                 * 재감지 방지 (추가)
+                 * 이벤트 감지
+                 *
+                 * 실제 센서 측정값을 사용한다.
+                 * 경고음 출력 중에도 SOUND
+                 * 이벤트 감지를 허용한다.
                  * ------------------------- */
 
-                /*
-                 * 실제 측정된 센서 데이터를 복사하여
-                 * 이벤트 감지용 샘플을 생성한다.
-                 *
-                 * sample:
-                 * 실제 센서 측정값.
-                 * Ring Buffer / Event Record /
-                 * UART / VGA 출력에 사용한다.
-                 *
-                 * detect_sample:
-                 * 이벤트 감지 및 위험 단계
-                 * 계산에만 사용하는 복사본이다.
-                 */
-                SensorSample detect_sample = sample;
-
-                /*
-                 * 경고음이 활성 상태인 경우
-                 * Audio-out의 경고음이 Audio-in으로
-                 * 다시 입력될 수 있다.
-                 *
-                 * 이때 감지용 소음값을 초기 소음
-                 * 평균값으로 대체하여 소음 변화량이
-                 * 0이 되도록 처리한다.
-                 *
-                 * 경고음에 의한 SOUND 이벤트 및
-                 * 잘못된 복합 이벤트 발생을 방지한다.
-                 *
-                 * 진동 / 조도 측정값은 변경하지 않으므로
-                 * SHOCK / LIGHT 이벤트는 정상 감지한다.
-                 *
-                 * 원본 sample은 변경하지 않으므로
-                 * 실제 소음 측정값은 그대로 저장된다.
-                 */
-                if (alarm_is_active())
-                {
-                    detect_sample.sound_level =
-                        sound_average;
-                }
-
-                /*
-                 * 원본 sample 대신 감지용 복사본을
-                 * 사용하여 이벤트를 판정한다.
-                 *
-                 * 경고음이 활성 상태가 아니면
-                 * detect_sample과 sample은 동일하다.
-                 */
-                flags = event_detect(&detect_sample);
+                flags = event_detect(&sample);
 
                 /* 위험 단계 계산 후 VGA용으로 보존 */
-
-                /*
-                 * 위험 단계 계산에도 감지용 복사본 사용.
-                 *
-                 * 경고음 자체에 의해 위험 단계가
-                 * 잘못 상승하는 현상을 방지한다.
-                 */
                 current_risk =
-                    risk_level_update(&detect_sample);
+                    risk_level_update(&sample);
+
 
                 /* -------------------------
                  * 1. Event Detection / Save
