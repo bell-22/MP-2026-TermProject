@@ -1,4 +1,4 @@
-
+//실제 파형을 만드는 것이 아니라 경고음의 종류, 주파수, 횟수, 지속시간, 시작 및 종료 조건을 결정하는 파일
 #include "../../include/alarm.h"
 #include "../../include/alarm_audio_driver.h"
 #include "../../include/system_config.h"

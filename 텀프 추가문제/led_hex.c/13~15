@@ -1,0 +1,161 @@
+	//C-13. LED를 3초간 점멸한 후 자동으로 끄기
+//led_hex.c 전역변수 추가
+/* 이벤트 LED가 점멸을 시작한 시각 */
+//static uint32_t s_event_start_ms;
+
+/* 시작 시각을 설정했는지 여부 */
+//static bool s_event_start_valid = false;
+
+
+//led_hex_show()의 write_leds(); 직전에 추가
+/*
+ * 새로운 이벤트 알림이 발생했으므로
+ * 3초 자동 종료 기준시간을 다시 설정한다.
+ *
+ * 동일한 이벤트 종류라도 새 알림이면
+ * 점멸 시간을 연장하도록 설계한다.
+ */
+//s_event_start_valid = false;
+
+
+//led_hex_update() 일반 이벤트 부분에서 이벤트 없음 검사 직후에 추가
+/* 이벤트 시작 시각이 아직 없다면 현재 시각 저장 */
+//if (!s_event_start_valid)
+//{
+//    s_event_start_ms = timestamp_ms;
+//    s_event_start_valid = true;
+//}
+
+/*
+ * 이벤트 발생 이후 3000ms가 지났는지 확인
+ * 점멸 상태 반전 시간과는 별도로 계산한다.
+ */
+//if ((uint32_t)(timestamp_ms - s_event_start_ms)
+//    >= 3000U)
+//{
+//    /*
+//     * 이벤트 LED 상태만 초기화
+//     * HEX의 기존 이벤트 번호는 유지한다.
+//     
+//    s_active_flags = EVENT_NONE;
+//    s_led_is_on = false;
+//    s_time_initialized = false;
+//    s_event_start_valid = false;
+
+    /* 실제 LED 전체 OFF */
+//    write_leds();
+
+//    return;
+//}
+
+
+//led_hex_init()과 led_hex_clear()에도 다음을 추가해.
+/* 이벤트 자동 종료 타이머 상태 초기화 */
+//s_event_start_valid = false;
+//s_event_start_ms = 0U;
+
+
+//LED와 HEX를 모두 지우라는 조건이면 3초 경과 시 기존 led_hex_clear();를 호출하는 방법도 있어.
+//C-14. 초기 보정 완료 LED 점멸 횟수 및 속도 변경
+//system_config.h에서 변경.
+/*
+ * 초기 보정 완료 후 LED 전체 점멸 횟수
+ * 기존 3회 -> 변경 5회
+ */
+//#define READY_LED_BLINK_COUNT 5U
+
+/*
+ * 초기 보정 완료 LED의 ON/OFF 간격
+ * 기존 150ms -> 변경 100ms
+ */
+//#define READY_LED_BLINK_INTERVAL_MS 100U
+
+
+//전체 알림 시간은 기존 led_hex_update()에서 다음 코드로 자동 계산돼.
+/*
+ * 점멸 1회 = ON 한 번 + OFF 한 번
+ *
+ * 변경 후 전체 시간:
+ * 2 * 100ms * 5회 = 1000ms
+ */
+//const uint32_t total_duration =
+//    2U *
+//    READY_LED_BLINK_INTERVAL_MS *
+//    READY_LED_BLINK_COUNT;
+
+
+//main.c의 "[READY] LEDR0~9 blinking 3 times\n" 안내 문구도 5회로 수정해야 실제 동작과 일치해.
+//C-15. 초기 보정 완료 후 LED를 순서대로 켜기
+//예상 문제: 초기 측정 완료 시 LED 전체를 점멸하는 대신 LED0부터 LED9까지 순차적으로 하나씩 점등하시오.
+//led_hex_ready_start() 마지막 줄 수정
+/*
+ * 기존: LEDR0~9 전체 ON
+ * 변경: 최초에는 LED0만 ON
+ */
+//*LEDR_REG = (1U << 0U);
+
+
+//led_hex_update()의 초기 측정 완료 LED 처리 블록 전체 교체
+//if (s_ready_active)
+//{
+    /* 준비 완료 알림 시작 이후 경과시간 */
+//    const uint32_t elapsed =
+//        timestamp_ms - s_ready_start_ms;
+
+    /*
+     * 150ms마다 다음 LED로 이동
+     *
+     * phase 0: LED0
+     * phase 1: LED1
+     * ...
+     * phase 9: LED9
+     */
+//    const uint32_t phase =
+//        elapsed / READY_LED_BLINK_INTERVAL_MS;
+
+    /*
+     * 10개 LED를 모두 표시한 후 알림 종료
+     * 전체 시간은 150ms * 10 = 1500ms
+     */
+//    if (phase >= 10U)
+//    {
+//        /* LED 전체 OFF */
+//        *LEDR_REG = 0U;
+
+        /* 준비 완료 알림 종료 상태 설정 */
+//        s_ready_active = false;
+//        s_ready_complete = true;
+
+//        return;
+//    }
+
+    /*
+     * 1을 phase만큼 왼쪽으로 이동하여
+     * 현재 순서의 LED만 켠다.
+     */
+//    *LEDR_REG = (1U << phase);
+
+    /* 준비 완료 알림 중 일반 이벤트 점멸은 수행하지 않음 */
+//    return;
+//}
+
+
+//경과시간: 0ms
+//LED0 ON
+
+//LED0
+//LED9
+
+
+
+
+
+//LED가 하나씩 추가되어 모두 켜지게 하라는 문제라면 출력 부분만 다음처럼 변경하면 돼.
+/*
+ * phase = 0 -> 0000000001
+ * phase = 1 -> 0000000011
+ * phase = 2 -> 0000000111
+ *
+ * 현재 위치까지 모든 LED를 켠다.
+ */
+// *LEDR_REG = (1U << (phase + 1U)) - 1U;
